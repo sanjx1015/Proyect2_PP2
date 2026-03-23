@@ -1,0 +1,283 @@
+import json
+
+arbol_genealogico = []
+
+def abrir_archivo():
+   with open ("arbol.txt", "r") as archivo:
+      return json.load(archivo)
+
+#def guardar_archivo():
+ #  with open("arbol.txt", "w") as archivo:
+  #    json.dump(arbol, archivo)
+
+#=============================================
+#               FUNCIONES GLOBALES
+#=============================================
+def atomo(x):
+   return not type(x) == list
+
+#RAIZ DEL ARBOL
+def raiz(arbol):
+   if atomo(arbol):
+      return arbol
+   
+   else:
+      return arbol[0]
+
+#HIJO IZQUIERDO   
+def hijo_izq(arbol):
+   if atomo(arbol):
+      return []
+   else:
+      return arbol[1]
+
+#HIJO DERECHO 
+def hijo_der(arbol):
+   if atomo(arbol):
+      return []
+   else:
+      return arbol[2]   
+
+#CREAR ARBOL
+def crear_arbol(centro, hijoIzq, hijoDer):
+   if hijoIzq == [] and hijoDer == []:
+      return centro
+   else:
+      return [centro] + [hijoIzq] + [hijoDer]
+
+#HOJA
+def hoja (nodo):
+
+    if nodo == []:
+       return False
+    
+    elif atomo(nodo):
+       return True
+    
+    elif hijo_der(nodo) == [] and hijo_izq(nodo) == []:
+       return True
+    
+    else:
+       return False
+
+#ELEMENTO ESTA EN ARBOL
+def esta(arbol, elem):
+    if arbol == []:
+        return False
+    
+    elif elem == raiz(arbol):
+       return True
+    
+    else:
+       return esta(hijo_izq(arbol), elem) or esta(hijo_der(arbol), elem)
+    
+#=============================================
+#                 PROGRAMA
+#=============================================
+
+def persona():
+    Id = int(input("Ingrese el id de la persona:"))
+    nombre = input("Ingrese el nombre de la persona:")
+    annio = int(input("Ingrese el año de la nacimiento:"))
+    genero = input("Ingrese el genero de la persona:")
+    lugar = input("Ingrese donde vive la persona:")
+    return [Id, nombre, annio, genero, lugar]
+
+def insertar_izq(nuevaPersona, arb, idPadre):
+
+   if arb == []:
+      return []
+   
+   elif raiz(arb)[0] == idPadre:
+      if hijo_izq(arb) == []:
+         return [raiz(arb), crear_arbol(nuevaPersona, [],[]), hijo_der(arb) ]
+      else:
+         print ("Ya tiene hijo izquierdo")
+         return arb
+   else:
+      return [raiz(arb), insertar_izq(nuevaPersona, hijo_izq(arb), idPadre), insertar_izq(nuevaPersona, hijo_der(arb), idPadre)]
+
+def insertar_der(nuevaPersona, arb, idPadre):
+   if arb == []:
+      return []
+   
+   elif raiz(arb)[0] == idPadre:
+      if hijo_der(arb) == []:
+         return [raiz(arb), hijo_izq(arb), crear_arbol(nuevaPersona, [],[])]
+      else:
+         print ("Ya tiene hijo derecho")
+         return arb
+   else:
+      return [raiz(arb), insertar_der(nuevaPersona, hijo_izq(arb), idPadre), insertar_der(nuevaPersona, hijo_der(arb), idPadre)]
+
+#ORDENES
+#In-Orden
+def in_orden (arbol):
+   if arbol == []:
+      return []
+   
+   else:
+      return in_orden(hijo_izq(arbol)) + raiz(arbol) + in_orden(hijo_der(arbol))
+   
+#Pre-Orden
+def pre_orden (arbol):
+   if arbol == []:
+      return []
+   
+   else:
+      return raiz(arbol) + pre_orden(hijo_izq(arbol)) + pre_orden(hijo_der(arbol))
+   
+#Post-Orden
+def post_orden (arbol):
+   if arbol == []:
+      return []
+   
+   else:
+      return post_orden(hijo_izq(arbol)) + post_orden(hijo_der(arbol)) + raiz(arbol)
+   
+#Por niveles
+
+
+   
+#Buscar persona
+def buscar_id (arb, id):
+   if arb == []:
+      return None
+   
+   if atomo(arb):
+      if arb[0] == id:
+         return arb
+      else:
+         return None
+      
+   elif raiz(arb)[0] == id:
+      return raiz(arb)
+   
+   else:
+      return buscar_id(hijo_izq(arb), id) or buscar_id(hijo_der(arb), id)
+
+def buscar_nombre (arb, nombre):
+   if arb == []:
+      return None
+   
+   if atomo(arb):
+      if arb[1].upper() == nombre.upper():
+         return arb
+      else:
+         return None
+      
+   elif raiz(arb)[1].upper() == nombre.upper():
+      return raiz(arb)
+   
+   else:
+      return buscar_nombre(hijo_izq(arb), nombre) or buscar_nombre(hijo_der(arb), nombre)
+   
+#Calcular metricas
+
+#Guardar y cargar
+
+#determinar relaciones
+
+
+#=============================================
+#                  MAIN
+#=============================================
+
+def main():
+   print("1.Crear Raíz")
+   print("2. Insertar Hijo Izquierdo")
+   print("3. Insertar Hijo Derecho")
+   print("4. Buscar Persona")
+   print("5. Recorridos")
+   print("6. Estadísticas")
+   print("7. Generaciones")
+   print("8. Parentesco")
+   print("9. Guardar")
+   print("10. Cargar")
+   print("11. Mostrar árbol")
+   print("12. Salir")
+
+   opcion = input(int("Cual opcion desea realizar: "))
+
+   while True:
+      if opcion == 1:
+         return
+      
+      if opcion == 2:
+         id_padre = int(input("Ingrese el id, del padre de esta persona: "))
+         nueva_persona = persona()
+
+         return hijo_izq(nueva_persona, arbol_genealogico, id_padre)
+      
+      if opcion == 3:
+         id_padre = int(input("Ingrese el id, del padre de esta persona: "))
+         nueva_persona = persona()
+
+         return hijo_der(nueva_persona, arbol_genealogico, id_padre)
+      
+      if opcion == 4:
+         print("1. ID")
+         print("2. Nombre")
+
+         opcion = int(input("Como desea realizar la busqueda?:"))
+         if opcion == 1:
+            id_busqueda = int(input("Ingrese el id:"))
+
+            return buscar_id(arbol_genealogico, id_busqueda)
+            
+         
+         if opcion == 2:
+            nombre_busqueda = input("Cual es el nombre de la persona?")
+            return buscar_nombre(arbol_genealogico, nombre_busqueda)
+         
+         else:
+            print("Opcion invalida")
+            return
+      
+      if opcion == 5:
+         print("1.Pre-Orden")
+         print("2. Post-Orden")
+         print("3. In-Orden")
+         print("4. Por-Niveles")
+
+         opcion = int(input("Como desea realizar la busqueda: "))
+
+         if opcion == 1:
+            return pre_orden(arbol_genealogico)
+         
+         if opcion == 2:
+            return post_orden(arbol_genealogico)
+         
+         if opcion == 3:
+            return in_orden(arbol_genealogico)
+         
+         if opcion == 4:
+            nivel = int(input("Ingrese el nivel de busqueda en el arbol: "))
+            return
+         
+         else:
+            print("Opcion Invalida")
+            continue
+
+      if opcion == 6:
+         return
+      
+      if opcion == 7:
+         return
+      
+      if opcion == 8:
+         return
+      
+      if opcion == 9:
+         return
+      
+      if opcion == 10:
+         return
+      
+      if opcion == 11:
+         return
+      
+      if opcion == 12:
+         return False
+
+abrir_archivo()
