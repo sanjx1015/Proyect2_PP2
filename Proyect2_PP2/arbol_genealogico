@@ -9,7 +9,7 @@ def abrir_archivo():
 
 
 
-
+arbol_nuevo=[]
 arbol_genealogico = abrir_archivo()
 #=============================================
 #               FUNCIONES GLOBALES
@@ -17,10 +17,6 @@ arbol_genealogico = abrir_archivo()
 
 #RAIZ DEL ARBOL
 def raiz(arbol):
-   if arbol == [] or arbol is None:
-      return None
-   
-   
    if isinstance(arbol, list):
       return arbol[0]
    
@@ -42,10 +38,7 @@ def hijo_der(arbol):
 
 #CREAR ARBOL
 def crear_arbol(centro, hijoIzq, hijoDer):
-   if hijoIzq == [] and hijoDer == []:
-      return centro
-   else:
-      return [centro, hijoIzq, hijoDer]
+   return [centro,hijoIzq, hijoDer]
 
 #HOJA
 def hoja (nodo):
@@ -62,8 +55,7 @@ def hoja (nodo):
     else:
        return False
 
-#ELEMENTO ESTA EN ARBOL
-def esta(arbol, elem):
+
     if arbol == []:
         return False
     
@@ -77,27 +69,32 @@ def esta(arbol, elem):
 #                 PROGRAMA
 #=============================================
 
-def persona():
-    Id = int(input("Ingrese el id de la persona:"))
-    nombre = input("Ingrese el nombre de la persona:")
-    annio = int(input("Ingrese el año de la nacimiento:"))
-    genero = input("Ingrese el genero de la persona:")
-    lugar = input("Ingrese donde vive la persona:")
-    return [Id, nombre, annio, genero, lugar]
+def persona ():
 
+   print("Tomaremos algunos datos...")
+
+   id= int(input("Id de la persona: "))
+   nombre = input("Nombre: ")
+   annio = int(input("Año de nacimiento: "))
+   genero = input("Genero(M o F): ").upper()
+   lugar = input("Pais residencia(Formato: CR / USA): ").upper()
+
+   persona = [id, nombre, annio, genero, lugar]
+   return persona
+   
 def insertar_izq(nuevaPersona, arb, idPadre):
 
    if arb == []:
       return []
    
-   elif raiz(arb)[0] == idPadre:
+   if raiz(arb)[0] == idPadre:
       if hijo_izq(arb) == []:
          return [raiz(arb), crear_arbol(nuevaPersona, [],[]), hijo_der(arb) ]
       else:
          print ("Ya tiene hijo izquierdo")
          return arb
-   else:
-      return [raiz(arb), insertar_izq(nuevaPersona, hijo_izq(arb), idPadre), insertar_izq(nuevaPersona, hijo_der(arb), idPadre)]
+   
+   return [raiz(arb), insertar_izq(nuevaPersona, hijo_izq(arb), idPadre), insertar_izq(nuevaPersona, hijo_der(arb), idPadre)]
 
 def insertar_der(nuevaPersona, arb, idPadre):
    if arb == []:
@@ -159,7 +156,7 @@ def buscar_nombre (arb, nombre):
 #=============================================
 #                  MAIN
 #=============================================
-
+"""
 def main():
    global arbol_genealogico
 
@@ -179,20 +176,29 @@ def main():
    while True:
       opcion = int(input("Cual opcion desea realizar: "))
       if opcion == 1:
-         return
-      
-      if opcion == 2:
-         id_padre = int(input("Ingrese el id, del padre de esta persona: "))
          nueva_persona = persona()
 
-         arbol_genealogico = insertar_izq(nueva_persona, arbol_genealogico, id_padre)
+         arbol_nuevo.append(crear_arbol(nueva_persona, [],[]))
+         prit ("Se creo la raiz exitosamente")
+
+         
+      
+      if opcion == 2:
+         nueva_persona = persona()
+   
+         print("Ahora: ")
+         id= int(input("ID del padre: "))
+
+         return insertar_izq(nueva_persona, arbol_nuevo, id) 
          
       
       if opcion == 3:
-         id_padre = int(input("Ingrese el id, del padre de esta persona: "))
          nueva_persona = persona()
+   
+         print("Ahora: ")
+         id= int(input("ID del padre: "))
 
-         arbol_genealogico = insertar_der(nueva_persona, arbol_genealogico, id_padre)
+         return insertar_der(nueva_persona, arbol_nuevo, id) 
       
       if opcion == 4:
          print("1. ID")
@@ -271,3 +277,37 @@ def main():
 
 
 main()
+"""
+
+def crear_persona():
+   nueva_persona = persona()
+
+   return crear_arbol(nueva_persona, [], [])
+
+def crear_hijo(arbol_nuevo):
+   nueva_persona = persona()
+   
+   print("Ahora: ")
+   id= int(input("ID del padre: "))
+
+   return insertar_izq(nueva_persona, arbol_nuevo, id) 
+
+def crear_hijo2(arbol_nuevo):
+   nueva_persona = persona()
+   
+   id= int(input("ID padre: "))
+
+   return insertar_der(nueva_persona, arbol_nuevo, id) 
+
+def prueba():
+   arbol_nuevo = crear_persona()
+   print("------------")
+   arbol_nuevo = crear_hijo(arbol_nuevo)
+
+   print(arbol_nuevo)
+   
+   arbol_nuevo = crear_hijo2(arbol_nuevo)
+
+   print(arbol_nuevo)
+
+prueba()
