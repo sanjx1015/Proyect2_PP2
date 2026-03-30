@@ -1,11 +1,16 @@
 
 import json
 
+
 def abrir_archivo():
    with open("Proyect2_PP2/AG.txt", 'r') as archivo:
       contenido = json.load(archivo)
       return contenido
-      
+   
+    
+def guardar_archivo(arbol):
+   with open("Proyect2_PP2/AG.txt", 'w') as archivo:
+      json.dump(arbol, archivo, indent=3)
 
 
 
@@ -85,7 +90,7 @@ def persona ():
 def insertar_izq(nuevaPersona, arb, idPadre):
 
    if arb == []:
-      return []
+      return arb
    
    if raiz(arb)[0] == idPadre:
       if hijo_izq(arb) == []:
@@ -98,7 +103,7 @@ def insertar_izq(nuevaPersona, arb, idPadre):
 
 def insertar_der(nuevaPersona, arb, idPadre):
    if arb == []:
-      return []
+      return arb
    
    elif raiz(arb)[0] == idPadre:
       if hijo_der(arb) == []:
@@ -111,14 +116,53 @@ def insertar_der(nuevaPersona, arb, idPadre):
 
 #ORDENES
 #In-Orden
+def in_orden(arbol):
+   if arbol == []:
+      return []
+   else:
+      return in_orden(hijo_izq(arbol)) + [raiz(arbol)] + in_orden(hijo_der(arbol))
+   
 
 #Pre-Orden
-
+def pre_orden(arbol):
+   if arbol == []:
+      return []
+   else:
+      return [raiz(arbol)] + pre_orden(hijo_izq(arbol)) +  pre_orden(hijo_der(arbol))
+   
 #Post-Orden
- 
+def post_orden(arbol):
+   if arbol == []:
+      return []
+   else:
+      return post_orden(hijo_izq(arbol)) + post_orden(hijo_der(arbol)) + [raiz(arbol)]
+   
 #Por niveles
+def por_niveles(arbol):
+   if arbol == []:
+      return 
+   
+   cola = [arbol]
+   nivel = 0
 
+   while cola:
+      cantidad_niveles = len(cola)
 
+      for i in range(cantidad_niveles):
+
+         nodo= cola.pop(0)
+         persona = raiz(nodo)
+
+         if hijo_izq(nodo) != []:
+            cola.append(hijo_izq(nodo))
+
+         if hijo_der(nodo) != []:
+            cola.append(hijo_der(nodo))
+
+         print(f"Nivel: {nivel}: " , f"{persona[1]}")
+      
+      nivel += 1
+   
    
 #Buscar persona
 def buscar_id (arb, id):
@@ -146,17 +190,107 @@ def buscar_nombre (arb, nombre):
    else:
       return buscar_nombre(hijo_izq(arb), nombre) or buscar_nombre(hijo_der(arb), nombre)
    
-#Calcular metricas
+#Estadisticas
+def total_hojas(arbol):
+   if arbol == []:
+      return 0
 
-#Guardar y cargar
+   if hijo_der(arbol) == [] and hijo_izq(arbol) == []:
+      return 1
+   else:
+      return total_hojas(hijo_izq(arbol))+ total_hojas(hijo_der(arbol))
+   
+def total_nodos(arbol):
+   if arbol == []:
+      return 0
 
+   return 1 + total_nodos(hijo_izq(arbol))+ total_nodos(hijo_der(arbol))
+
+def altura(arbol):
+   if arbol == []:
+      return -1
+
+   else:
+      return 1+ max(altura(hijo_der(arbol)), altura(hijo_izq(arbol)))
+
+#obtener nivel
+def obtener_nivel(arbol, nivel, nivel_actual = 0):
+   if arbol == []:
+      return []
+   elif nivel == nivel_actual:
+      return [raiz(arbol)]
+   else:
+      return obtener_nivel(hijo_izq(arbol),nivel, nivel_actual + 1) + obtener_nivel(hijo_der(arbol), nivel, nivel_actual+1)
+
+#Eliminar
+def eliminar_hoja(arbol, id):
+   if arbol == []:
+      return []
+   
+   if raiz(arbol)[0]== id:
+      if hijo_izq(arbol) == [] and hijo_der(arbol) == []:
+         return []
+      else:
+         print ("No se puede eliminar, no es hoja")
+         return arbol
+   return [raiz(arbol), eliminar_hoja(hijo_izq(arbol),id),eliminar_hoja(hijo_der(arbol),id)]
 #determinar relaciones
 
+#Mas Antiguo
+def mas_antiguo(arbol, masAntiguo = None):
 
+   if arbol == []:
+      return masAntiguo[1], masAntiguo[2]
+   
+   actual = raiz(arbol)
+
+   if masAntiguo == None:
+      masAntiguo = actual
+   
+   if actual[2] < masAntiguo[2]:
+      masAntiguo = actual
+   
+   Antiguo= mas_antiguo(hijo_izq(arbol), masAntiguo)
+   Antiguo= mas_antiguo(hijo_der(arbol), masAntiguo)
+   return Antiguo
+
+#Mas Joven
+def mas_joven(arbol, masJoven = None):
+
+   if arbol == []:
+      return masJoven[1], masJoven[2]
+   
+   actual = raiz(arbol)
+
+   if masJoven == None:
+      masJoven = actual
+   
+   if actual[2] > masJoven[2]:
+      masJoven = actual
+   
+   Joven= mas_joven(hijo_izq(arbol), masJoven)
+   Joven= mas_joven(hijo_der(arbol), masJoven)
+   return Joven
+
+
+#Visualizar
+def visualizar (arbol):
+   h= altura(arbol) + 1
+
+   for nivel in range(h):
+      nodos = obtener_nivel(arbol, nivel)
+
+      espacios = " " * (2 **(h-nivel))
+      print(espacios, end="")
+
+      for nodo in nodos:
+         print(nodo[1], end= " "*(2**(h - nivel + 1)))
+
+      print("\n")
 #=============================================
 #                  MAIN
 #=============================================
-"""
+
 def main():
    global arbol_genealogico
 
@@ -168,20 +302,21 @@ def main():
    print("6. Estadísticas")
    print("7. Generaciones")
    print("8. Parentesco")
-   print("9. Guardar")
+   print("9. Guardar Arbol nuevo")
    print("10. Cargar")
    print("11. Mostrar árbol")
-   print("12. Salir")
+   print("12. Analisis")
+   print("13. Eliminar Persona")
+   print("14. Salir")
 
    while True:
       opcion = int(input("Cual opcion desea realizar: "))
       if opcion == 1:
          nueva_persona = persona()
 
-         arbol_nuevo.append(crear_arbol(nueva_persona, [],[]))
-         prit ("Se creo la raiz exitosamente")
-
-         
+         arbol_genealogico= crear_arbol(nueva_persona, [],[])
+         guardar_archivo(arbol_genealogico)
+         print ("Se creo la raiz exitosamente")
       
       if opcion == 2:
          nueva_persona = persona()
@@ -189,8 +324,8 @@ def main():
          print("Ahora: ")
          id= int(input("ID del padre: "))
 
-         return insertar_izq(nueva_persona, arbol_nuevo, id) 
-         
+         arbol_genealogico = insertar_izq(nueva_persona, arbol_genealogico, id) 
+         guardar_archivo(arbol_genealogico)
       
       if opcion == 3:
          nueva_persona = persona()
@@ -198,8 +333,10 @@ def main():
          print("Ahora: ")
          id= int(input("ID del padre: "))
 
-         return insertar_der(nueva_persona, arbol_nuevo, id) 
-      
+         arbol_genealogico= insertar_der(nueva_persona, arbol_genealogico, id) 
+         guardar_archivo(arbol_genealogico)
+
+
       if opcion == 4:
          print("1. ID")
          print("2. Nombre")
@@ -227,7 +364,6 @@ def main():
 
          else:
             print("Opcion invalida")
-            return
       
       if opcion == 5:
          print("1.Pre-Orden")
@@ -238,76 +374,60 @@ def main():
          opcion = int(input("Como desea realizar la busqueda: "))
 
          if opcion == 1:
-            return
+            print (pre_orden(arbol_genealogico))
          
-         if opcion == 2:
-            return 
+         elif opcion == 2:
+            print (post_orden(arbol_genealogico)) 
          
-         if opcion == 3:
-            return 
+         elif opcion == 3:
+            print (in_orden(arbol_genealogico))
          
-         if opcion == 4:
-            nivel = int(input("Ingrese el nivel de busqueda en el arbol: "))
-            return
+         elif opcion == 4:
+            print(por_niveles(arbol_genealogico))
          
          else:
             print("Opcion Invalida")
-            continue
 
+               
       if opcion == 6:
-         return
-      
+         print("Total de Hojas: ", total_hojas(arbol_genealogico))
+         print("Total de Nodos: ", total_nodos(arbol_genealogico))
+         print("Altura del arbol: ", altura(arbol_genealogico))
+
       if opcion == 7:
-         return
+         nivel= int(input("Nivel de generacion a buscar: "))
+
+         print("Personas de la generacion:", nivel)
+         print (obtener_nivel(arbol_genealogico, nivel))
       
       if opcion == 8:
          return
       
       if opcion == 9:
-         return 
-      
+         guardar_archivo(arbol_genealogico) 
+         arbol_genealogico = abrir_archivo()
+         print("Se guardo exitosamente")
+
+
       if opcion == 10:
-         return abrir_archivo()
+         arbol_genealogico= abrir_archivo()
+         print(arbol_genealogico)
       
       if opcion == 11:
-         return
+         visualizar(arbol_genealogico)
       
       if opcion == 12:
+         print("Mas joven: ", mas_joven(arbol_genealogico))
+         print("Mayor: ", mas_antiguo(arbol_genealogico))
+
+      if opcion == 13:
+         id= int(input("Ingrese ID de la persona a eliminar: "))
+         arbol_genealogico = eliminar_hoja(arbol_genealogico, id)
+         guardar_archivo(arbol_genealogico)
+         print("Listo")
+
+      if opcion == 14:
          break
 
 
 main()
-"""
-
-def crear_persona():
-   nueva_persona = persona()
-
-   return crear_arbol(nueva_persona, [], [])
-
-def crear_hijo(arbol_nuevo):
-   nueva_persona = persona()
-   
-   print("Ahora: ")
-   id= int(input("ID del padre: "))
-
-   return insertar_izq(nueva_persona, arbol_nuevo, id) 
-
-def crear_hijo2(arbol_nuevo):
-   nueva_persona = persona()
-   
-   id= int(input("ID padre: "))
-
-   return insertar_der(nueva_persona, arbol_nuevo, id) 
-
-def prueba():
-   arbol_nuevo = crear_persona()
-   print("------------")
-   arbol_nuevo = crear_hijo(arbol_nuevo)
-
-   print(arbol_nuevo)
-   
-   arbol_nuevo = crear_hijo2(arbol_nuevo)
-
-   print(arbol_nuevo)
-
-prueba()
